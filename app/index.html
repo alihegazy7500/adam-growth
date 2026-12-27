@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="author" content="Dr. Ali Hegazy" />
+  <meta name="description" content="Adam Growth — أداة مجانية وخاصة لمتابعة نمو الأطفال أوفلاين وفق معايير WHO و CDC مع المنحنى المصري، تطوير وإشراف د. علي حجازي (Dr. Ali Hegazy)." />
+  <title>Adam Growth — متابعة نمو الأطفال</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Adam Growth" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon-180.png" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/print.css" media="print" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <!-- Top Application Header -->
+    <header class="app-header no-print">
+      <div class="header-inner">
+        <div class="brand-block">
+          <div class="brand-logo brand-logo-svg" aria-hidden="true">
+            <img src="./assets/icons/icon-192.png" alt="" width="38" height="38" style="display:block;width:38px;height:38px;border-radius:10px;" />
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-title" data-i18n="brand_title">Adam Growth</h1>
+            <p class="brand-sub" data-i18n="brand_sub">متابعة نمو الأطفال • WHO / CDC</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <button type="button" id="btn-install-pwa" class="btn btn-outline btn-sm btn-install-pwa hidden" data-i18n="btn_install_pwa" data-i18n-title="btn_install_pwa_title" title="تثبيت">
+            ⬇ تثبيت
+          </button>
+          <button type="button" id="btn-lang-toggle" class="btn btn-outline btn-sm lang-toggle-btn" data-i18n="lang_toggle_label" data-i18n-title="lang_toggle_title" title="Switch to English">
+            EN
+          </button>
+          <div id="child-switcher-wrap" class="child-switcher-wrap">
+            <label for="child-switcher" class="sr-only" data-i18n="select_child_aria">اختيار الطفل</label>
+            <select id="child-switcher" class="child-select" data-i18n-aria="select_child_aria" aria-label="اختيار ملف الطفل">
+              <option value="">لا يوجد ملفات بعد</option>
+            </select>
+          </div>
+          <button type="button" id="btn-add-child-top" class="btn btn-primary btn-sm" data-i18n="btn_add_child_top">
+            + طفل
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop / Tablet Horizontal Tabs (5 clean tabs) -->
+      <nav class="desktop-nav" aria-label="Primary Navigation">
+        <button type="button" class="nav-tab is-active" data-tab="quick">
+          <span data-i18n="nav_quick">⚡ فحص سريع</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="overview">
+          <span data-i18n="nav_overview">ملفاتي والمتابعة</span>
+          <span id="nav-alerts-badge" class="badge-pill hidden">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="charts">
+          <span data-i18n="nav_charts">المنحنيات</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="backup">
+          <span data-i18n="nav_backup">المشاركة والنسخ</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="guide">
+          <span data-i18n="nav_guide">الدليل</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Zero-Ads & Privacy Trust Strip -->
+    <div class="trust-strip no-print">
+      <span data-i18n="trust_strip_text">مجاني 100% • بدون إعلانات • بدون تسجيل حساب • بيانات طفلك لا تغادر هاتفك</span>
+    </div>
+
+    <!-- Startup Loading / Error Banner -->
+    <div id="app-status-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+    <!-- PWA Service Worker Update Banner -->
+    <div id="sw-update-banner" class="sw-update-banner hidden no-print" role="status">
+      <span data-i18n="sw_update_msg">يتوفر تحديث جديد لتطبيق Adam Growth.</span>
+      <button type="button" id="btn-sw-reload" class="btn btn-primary btn-xs" data-i18n="btn_sw_reload">
+        تحديث الآن
+      </button>
+    </div>
+
+    <!-- Gentle Periodic Backup Reminder Banner -->
+    <div id="backup-reminder-banner" class="reminder-banner hidden no-print" role="status">
+      <div class="reminder-text">
+        <strong id="backup-reminder-title" data-i18n="reminder_title">تذكير لطيف بالنسخ الاحتياطي:</strong>
+        <span id="backup-reminder-msg">—</span>
+      </div>
+      <div class="reminder-actions">
+        <button type="button" id="btn-reminder-backup-now" class="btn btn-primary btn-xs" data-i18n="btn_reminder_now">
+          أخذ نسخة الآن
+        </button>
+        <button type="button" id="btn-reminder-dismiss" class="btn btn-outline btn-xs" data-i18n="btn_reminder_later">
+          لاحقًا
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+      <!-- Active Child Header Card (shown on overview & charts when a child exists) -->
+      <section id="child-profile-card" class="card child-profile-card hidden">
+        <div class="child-card-top">
+          <div class="child-identity">
+            <div id="child-avatar" class="child-avatar" aria-hidden="true">A</div>
+            <div>
+              <div class="child-name-row">
+                <h2 id="active-child-name" class="child-name">—</h2>
+                <span id="active-child-sex-badge" class="pill pill-neutral">—</span>
+                <span id="active-child-preterm-badge" class="pill pill-info hidden" data-i18n="badge_preterm">خديج (العمر المصحح)</span>
+              </div>
+              <p id="active-child-meta" class="child-meta-line">—</p>
+            </div>
+          </div>
+
+          <div class="child-card-actions no-print">
+            <button type="button" id="btn-add-measurement" class="btn btn-primary" data-i18n="btn_add_measurement">
+              + قياس جديد
+            </button>
+            <button type="button" id="btn-edit-child" class="btn btn-outline btn-sm" data-i18n="btn_edit_child">
+              تعديل الملف
+            </button>
+          </div>
+        </div>
+
+        <div id="child-mph-strip" class="mph-strip hidden">
+          <span class="mph-label" data-i18n="mph_label">الطول العائلي المتوقع (Mid-Parental Height):</span>
+          <strong id="child-mph-value" dir="ltr">—</strong>
+        </div>
+      </section>
+
+      <!-- Empty State (Shown on overview/charts when 0 saved children) -->
+      <section id="empty-state-section" class="card empty-state hidden">
+        <div class="empty-icon" aria-hidden="true">👶</div>
+        <h2 data-i18n="empty_welcome_title">لا يوجد ملفات أطفال محفوظة بعد</h2>
+        <p class="muted-text" data-i18n="empty_welcome_desc">
+          يمكنك استخدام «⚡ الفحص السريع» فورًا بدون ملف، أو إنشاء ملف دائم لطفلك لمتابعة مسار نموه شهرًا بشهر على جهازك.
+        </p>
+        <div class="empty-actions">
+          <button type="button" id="btn-empty-quick" class="btn btn-primary btn-lg" data-i18n="btn_empty_quick">
+            ⚡ جرّب الفحص السريع
+          </button>
+          <button type="button" id="btn-empty-add-child" class="btn btn-secondary btn-lg" data-i18n="btn_empty_add_child">
+            + إنشاء ملف طفل جديد
+          </button>
+          <button type="button" id="btn-empty-import" class="btn btn-outline btn-lg" data-i18n="btn_empty_import">
+            استيراد نسخة العائلة (JSON)
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 1: Quick Check (No Profile Needed!) -->
+      <section id="tab-quick" class="tab-panel is-active" data-panel="quick">
+        <section class="card qc-card">
+          <div class="section-header" style="margin-bottom:10px;">
+            <div>
+              <h2 class="section-title" data-i18n="qc_title">فحص سريع لنمو طفلك (بدون إنشاء ملف)</h2>
+              <p class="section-sub" data-i18n="qc_sub">أدخل تاريخ الميلاد والوزن أو الطول لمعرفة موقع طفلك على منحنى النمو فورًا، ويمكنك حفظه كملف للمتابعة لاحقًا.</p>
+            </div>
+          </div>
+
+          <div class="meas-tips-box">
+            <strong data-i18n="meas_tips_title">📏 نصيحة سريعة لدقة القياس في المنزل:</strong>
+            <span data-i18n="meas_tips_body">أقل من سنتين: يُقاس الطول مستلقيًا مع فرد الركبتين. من سنتين فأكثر: واقفًا بدون حذاء والظهر والكعبان ملاصقان للحائط. للوزن: بملابس خفيفة وعلى نفس الميزان.</span>
+          </div>
+
+          <form id="qc-form" novalidate>
+            <div id="qc-error-box" class="form-alert form-alert-error hidden" role="alert"></div>
+
+            <div class="form-grid qc-grid">
+              <div class="form-group">
+                <label for="qc-sex"><span data-i18n="qc_lbl_sex">الجنس</span> <span class="req">*</span></label>
+                <select id="qc-sex" name="sex" required>
+                  <option value="male" data-i18n="sex_male">ذكر (Male)</option>
+                  <option value="female" data-i18n="sex_female">أنثى (Female)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="qc-dob"><span data-i18n="qc_lbl_dob">تاريخ الميلاد</span> <span class="req">*</span></label>
+                <input type="date" id="qc-dob" name="birth_date" required dir="ltr" />
+              </div>
+
+              <div class="form-group">
+                <label for="qc-weight" data-i18n="qc_lbl_weight">الوزن (kg)</label>
+                <input type="number" id="qc-weight" name="weight_kg" min="0.1" max="250" step="0.01" inputmode="decimal" data-i18n-placeholder="ph_meas_weight" placeholder="مثال: 9.45" dir="ltr" />
+              </div>
+
+              <div class="form-group">
+                <label for="qc-height" data-i18n="qc_lbl_height">الطول (cm)</label>
+                <input type="number" id="qc-height" name="length_height_cm" min="20" max="250" step="0.1" inputmode="decimal" data-i18n-placeholder="ph_meas_height" placeholder="مثال: 75.5" dir="ltr" />
+              </div>
+
+              <div id="qc-hc-group" class="form-group">
+                <label for="qc-hc" data-i18n="qc_lbl_hc">محيط الرأس (cm — حتى 5 سنوات)</label>
+                <input type="number" id="qc-hc" name="head_circumference_cm" min="15" max="80" step="0.1" inputmode="decimal" data-i18n-placeholder="ph_meas_hc" placeholder="مثال: 46.2" dir="ltr" />
+              </div>
+
+              <div class="form-group">
+                <label for="qc-date" data-i18n="qc_lbl_date">تاريخ القياس</label>
+                <input type="date" id="qc-date" name="date" dir="ltr" />
+              </div>
+
+              <div class="form-group full-width">
+                <label for="qc-ga" data-i18n="qc_lbl_ga">عمر الحمل بالأسابيع (للخدّج أقل من 37 — اختياري)</label>
+                <input type="number" id="qc-ga" name="gestational_age_weeks" min="22" max="45" step="0.5" data-i18n-placeholder="ph_child_ga" placeholder="مثال: 39 (أو 34 للخدّج)" dir="ltr" />
+              </div>
+            </div>
+
+            <div class="action-row" style="margin-top:14px;">
+              <button type="submit" id="btn-qc-submit" class="btn btn-primary btn-lg" data-i18n="qc_btn_check">
+                ⚡ احسب واعرض المنحنى
+              </button>
+              <button type="button" id="btn-qc-reset" class="btn btn-outline" data-i18n="qc_btn_reset">
+                مسح الحقول
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Quick Check Live Results + Instant Chart -->
+        <section id="qc-results-section" class="card qc-results-card hidden">
+          <div class="qc-results-head">
+            <div>
+              <h3 class="section-title" data-i18n="qc_results_title">نتيجة الفحص السريع</h3>
+              <p id="qc-age-summary" class="section-sub">—</p>
+            </div>
+            <div class="action-row no-print">
+              <label class="doctor-toggle-pill" for="toggle-doctor-details-qc" data-i18n-title="toggle_doctor_details_hint">
+                <input type="checkbox" id="toggle-doctor-details-qc" />
+                <span data-i18n="toggle_doctor_details">🩺 تفاصيل للطبيب (Z-score)</span>
+              </label>
+              <button type="button" id="btn-qc-save-profile" class="btn btn-primary btn-sm" data-i18n="qc_btn_save_profile">
+                💾 احفظ كملف للمتابعة المستمرة
+              </button>
+            </div>
+          </div>
+
+          <div id="qc-cards-grid" class="qc-cards-grid"></div>
+
+          <!-- Instant Chart inside Quick Check -->
+          <div class="qc-chart-toolbar no-print">
+            <div class="chart-type-pills" id="qc-chart-type-selector">
+              <button type="button" class="seg-btn is-active" data-qc-chart="wfa" data-i18n="chart_btn_wfa">الوزن للعمر</button>
+              <button type="button" class="seg-btn" data-qc-chart="height" data-i18n="chart_btn_height">الطول للعمر</button>
+              <button type="button" class="seg-btn" data-qc-chart="wfl" data-i18n="chart_btn_wfl">الوزن/الطول</button>
+              <button type="button" class="seg-btn" data-qc-chart="bmifa" data-i18n="chart_btn_bmi">مؤشر الكتلة (BMI)</button>
+              <button type="button" class="seg-btn" data-qc-chart="hcfa" data-i18n="chart_btn_hc">محيط الرأس</button>
+            </div>
+            <div class="qc-chart-right">
+              <div class="view-mode-switch" id="qc-view-mode-selector">
+                <button type="button" class="mode-pill is-active" data-qc-view="who_cdc" data-i18n="view_mode_who">WHO / CDC (العالمي)</button>
+                <button type="button" class="mode-pill" data-qc-view="egypt" data-i18n="view_mode_egypt">المنحنى المصري (7 خطوط)</button>
+              </div>
+              <button type="button" id="btn-qc-share-png" class="btn btn-outline btn-sm" data-i18n="qc_btn_share_png">
+                📤 مشاركة صورة المنحنى
+              </button>
+            </div>
+          </div>
+
+          <div id="qc-chart-host" class="chart-render-host"></div>
+
+          <div class="clinical-disclaimer" style="margin-top:12px;">
+            <strong data-i18n="alerts_disclaimer_title">تذكير مهم للأهل:</strong>
+            <span data-i18n="alerts_disclaimer_body">إذا ظهرت ملاحظة متابعة، تأكد أولاً من دقة الميزان والقياس، وشارك صورة المنحنى مع طبيب الأطفال في الزيارة القادمة. التطبيق للمتابعة ولا يغني عن الفحص الطبي.</span>
+          </div>
+        </section>
+      </section>
+
+      <!-- TAB 2: Overview, KPIs, Calm Observations & Measurements Log -->
+      <section id="tab-overview" class="tab-panel" data-panel="overview">
+        <div id="overview-child-content">
+          <!-- Parent/Doctor Mode Toggle Strip -->
+          <div class="doctor-mode-bar no-print">
+            <label class="doctor-toggle-pill" for="toggle-doctor-details-ov" data-i18n-title="toggle_doctor_details_hint">
+              <input type="checkbox" id="toggle-doctor-details-ov" />
+              <span data-i18n="toggle_doctor_details">🩺 تفاصيل للطبيب (Z-score)</span>
+            </label>
+          </div>
+
+          <div id="summary-alerts-slot"></div>
+
+          <!-- Calm Trajectory Observations Panel (inline in Overview) -->
+          <div id="alerts-panel-slot"></div>
+
+          <section class="card measurements-card">
+            <div class="section-header">
+              <div>
+                <h3 class="section-title" data-i18n="meas_section_title">سجل القياسات التاريخي</h3>
+                <p id="measurements-count-sub" class="section-sub">0</p>
+              </div>
+              <button type="button" id="btn-add-measurement-inline" class="btn btn-secondary btn-sm no-print" data-i18n="btn_add_meas_inline">
+                + إضافة قياس
+              </button>
+            </div>
+
+            <div id="measurements-empty" class="sub-empty hidden">
+              <p data-i18n="meas_empty_text">لم يتم تسجيل أي قياس لهذا الطفل بعد.</p>
+              <button type="button" id="btn-first-measurement" class="btn btn-primary btn-sm" data-i18n="btn_first_meas">
+                تسجيل أول قياس الآن
+              </button>
+            </div>
+
+            <div id="measurements-list" class="measurements-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- TAB 3: Interactive Growth Charts -->
+      <section id="tab-charts" class="tab-panel" data-panel="charts">
+        <div id="charts-child-content">
+          <section id="charts-card-shell" class="card charts-card">
+            <div id="chart-fullscreen-bar" class="chart-fullscreen-bar hidden no-print">
+              <strong id="chart-fullscreen-title" data-i18n="fs_title_fallback">منحنى النمو — وضع ملء الشاشة</strong>
+              <button type="button" id="btn-exit-fullscreen" class="btn btn-outline btn-sm" data-i18n="btn_exit_fullscreen">
+                ✕ إغلاق ملء الشاشة
+              </button>
+            </div>
+
+            <div class="charts-toolbar no-print">
+              <div class="charts-row-top">
+                <div class="chart-type-pills" id="chart-type-selector" role="tablist">
+                  <button type="button" class="seg-btn is-active" data-chart-type="wfa" data-i18n="chart_btn_wfa">الوزن للعمر</button>
+                  <button type="button" class="seg-btn" data-chart-type="height" data-i18n="chart_btn_height">الطول للعمر</button>
+                  <button type="button" class="seg-btn" data-chart-type="wfl" data-i18n="chart_btn_wfl">الوزن/الطول</button>
+                  <button type="button" class="seg-btn" data-chart-type="bmifa" data-i18n="chart_btn_bmi">مؤشر الكتلة (BMI)</button>
+                  <button type="button" class="seg-btn" data-chart-type="hcfa" data-i18n="chart_btn_hc">محيط الرأس</button>
+                </div>
+
+                <div class="view-mode-switch" id="chart-view-mode-selector" role="group">
+                  <button type="button" class="mode-pill is-active" data-view-mode="who_cdc" data-i18n="view_mode_who">
+                    WHO / CDC (العالمي)
+                  </button>
+                  <button type="button" class="mode-pill" data-view-mode="egypt" data-i18n="view_mode_egypt">
+                    المنحنى المصري (7 خطوط)
+                  </button>
+                </div>
+              </div>
+
+              <div class="chart-controls-row">
+                <div class="zoom-group" id="chart-zoom-selector">
+                  <span class="control-label" data-i18n="zoom_period_label">الفترة:</span>
+                  <button type="button" class="zoom-btn is-active" data-zoom="auto" data-i18n="zoom_auto">تلقائي</button>
+                  <button type="button" class="zoom-btn" data-zoom="0-24m" dir="ltr">0–2y</button>
+                  <button type="button" class="zoom-btn" data-zoom="2-5y" dir="ltr">2–5y</button>
+                  <button type="button" class="zoom-btn" data-zoom="2-18y" dir="ltr">2–18y</button>
+                  <button type="button" class="zoom-btn" data-zoom="all" data-i18n="zoom_all">الكل</button>
+                </div>
+
+                <div class="chart-right-controls">
+                  <div class="zoom-action-group" role="group">
+                    <button type="button" id="btn-chart-zoom-in" class="zoom-ico-btn" data-i18n-title="zoom_in_title" title="تكبير (+)">🔍+</button>
+                    <span id="chart-zoom-badge" class="zoom-level-badge" dir="ltr">100%</span>
+                    <button type="button" id="btn-chart-zoom-out" class="zoom-ico-btn" data-i18n-title="zoom_out_title" title="تصغير (−)">🔍−</button>
+                    <button type="button" id="btn-chart-zoom-reset" class="zoom-ico-btn" data-i18n-title="zoom_reset_title" title="إعادة ضبط">↺</button>
+                    <button type="button" id="btn-chart-fullscreen" class="zoom-ico-btn zoom-fs-btn" data-i18n="zoom_fs_enter">⛶ ملء الشاشة</button>
+                  </div>
+
+                  <button type="button" id="btn-export-chart-png" class="btn btn-outline btn-sm" data-i18n="btn_share_png">
+                    📤 صورة PNG
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="chart-render-host" class="chart-render-host"></div>
+
+            <p class="chart-footnote" data-i18n="chart_footnote">
+              اضغط على أي نقطة للتفاصيل • استخدم + / − أو الإصبعين (Pinch) للتكبير والسحب للتحريك، أو زر ملء الشاشة.
+            </p>
+          </section>
+        </div>
+      </section>
+
+      <!-- TAB 4: Family Sharing & Backup -->
+      <section id="tab-backup" class="tab-panel" data-panel="backup">
+        <div class="backup-grid">
+          <section class="card backup-card">
+            <h3 class="section-title" data-i18n="bk_card1_title">1. مشاركة التقارير مع الطبيب والعائلة</h3>
+            <p class="section-sub" style="margin-bottom:14px;" data-i18n="bk_card1_sub">
+              تصدير تقرير منسّق للطفل المختار حاليًا مع المنحنيات وسجل القياسات والملاحظات.
+            </p>
+
+            <div class="checkbox-stack">
+              <label class="inline-check">
+                <input type="checkbox" id="pdf-include-charts" checked />
+                <span data-i18n="bk_pdf_include_charts">تضمين صور المنحنيات داخل التقرير</span>
+              </label>
+              <label class="inline-check">
+                <input type="checkbox" id="pdf-include-egypt" />
+                <span data-i18n="bk_pdf_include_egypt">استخدام المنحنى المصري (7 خطوط) داخل صور التقرير بدلاً من WHO/CDC</span>
+              </label>
+            </div>
+
+            <div class="action-row">
+              <button type="button" id="btn-export-pdf" class="btn btn-primary" data-i18n="btn_export_pdf">
+                📄 تقرير PDF للطبيب (A4)
+              </button>
+              <button type="button" id="btn-backup-share-png" class="btn btn-outline" data-i18n="btn_backup_png">
+                🖼️ مشاركة المنحنى الحالي PNG
+              </button>
+            </div>
+            <p id="pdf-child-hint" class="field-hint" style="margin-top:8px;"></p>
+          </section>
+
+          <section class="card backup-card">
+            <h3 class="section-title" data-i18n="bk_card2_title">2. النسخ الاحتياطي وتبادل البيانات عبر واتساب (JSON)</h3>
+            <p class="section-sub" style="margin-bottom:12px;" data-i18n="bk_card2_sub">
+              ملف واحد آمن يشمل جميع ملفات الأطفال وقياساتهم لنقله بين موبايل الأب والأم أو للاحتفاظ به.
+            </p>
+
+            <div id="backup-stats-box" class="info-strip">—</div>
+
+            <div class="action-row" style="margin-top:12px;">
+              <button type="button" id="btn-export-json" class="btn btn-primary" data-i18n="btn_export_json">
+                💾 تصدير نسخة احتياطية (JSON)
+              </button>
+            </div>
+          </section>
+
+          <section class="card backup-card full-span">
+            <h3 class="section-title" data-i18n="bk_card3_title">3. استيراد نسخة احتياطية من جهاز آخر</h3>
+            <p class="section-sub" style="margin-bottom:12px;" data-i18n="bk_card3_sub">
+              اختر ملف growth_backup_v1_*.json المستلم عبر واتساب؛ ستظهر معاينة قبل تعديل أي بيانات.
+            </p>
+
+            <div class="import-picker-row">
+              <input type="file" id="import-json-file" accept=".json,application/json" class="sr-only" />
+              <button type="button" id="btn-pick-import-json" class="btn btn-secondary" data-i18n="btn_pick_json">
+                📂 اختيار ملف JSON للاستيراد
+              </button>
+              <span id="import-selected-filename" class="muted-text" style="font-size:13px;" data-i18n="import_no_file">لم يتم اختيار ملف بعد</span>
+            </div>
+
+            <div id="import-error-box" class="form-alert form-alert-error hidden" style="margin-top:12px;" role="alert"></div>
+
+            <div id="import-preview-panel" class="import-preview-panel hidden">
+              <div class="preview-meta-bar">
+                <span id="import-source-info">—</span>
+              </div>
+
+              <div class="import-modes-grid">
+                <label class="mode-option is-selected" id="mode-card-smart">
+                  <div class="mode-head">
+                    <input type="radio" name="import-mode" value="smart_merge" checked />
+                    <strong data-i18n="import_mode_smart">الدمج الذكي (Smart Merge — الموصى به)</strong>
+                  </div>
+                  <p id="preview-smart-summary" class="mode-desc">—</p>
+                  <ul id="preview-smart-stats" class="mode-stats"></ul>
+                </label>
+
+                <label class="mode-option" id="mode-card-replace">
+                  <div class="mode-head">
+                    <input type="radio" name="import-mode" value="replace_all" />
+                    <strong data-i18n="import_mode_replace">الاستبدال الكامل (Replace All)</strong>
+                  </div>
+                  <p id="preview-replace-summary" class="mode-desc">—</p>
+                  <small class="field-hint" data-i18n="import_replace_hint">يُحفظ تلقائيًا نسخة أمان قبل الاستبدال للتراجع بضغطة واحدة.</small>
+                </label>
+              </div>
+
+              <div class="action-row" style="margin-top:14px;">
+                <button type="button" id="btn-apply-import" class="btn btn-primary" data-i18n="btn_apply_import">
+                  تنفيذ الاستيراد المحدد
+                </button>
+                <button type="button" id="btn-cancel-import" class="btn btn-outline" data-i18n="btn_cancel_import">
+                  إلغاء المعاينة
+                </button>
+              </div>
+            </div>
+
+            <div id="recovery-snapshot-box" class="recovery-box hidden">
+              <div>
+                <strong data-i18n="recovery_title">توجد نسخة استرداد أمان تلقائية:</strong>
+                <span id="recovery-snapshot-meta">—</span>
+              </div>
+              <button type="button" id="btn-restore-snapshot" class="btn btn-warning btn-sm" data-i18n="btn_restore_snapshot">
+                ↩ تراجع واستعادة النسخة السابقة
+              </button>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- TAB 5: Guide & About Dr. Ali Hegazy -->
+      <section id="tab-guide" class="tab-panel" data-panel="guide">
+        <div id="guide-panel-slot"></div>
+      </section>
+    </main>
+
+    <!-- Permanent App Footer with Developer Credit (Dr. Ali Hegazy) -->
+    <footer class="app-footer no-print">
+      <span id="app-footer-credit" data-i18n="footer_credit">Adam Growth • تطوير وإشراف: د. علي حجازي — Dr. Ali Hegazy</span>
+      <span id="offline-status-pill" class="pill pill-watch offline-pill hidden" data-i18n="offline_pill_label">وضع أوفلاين (يعمل بدون إنترنت)</span>
+    </footer>
+
+    <!-- Mobile Bottom Navigation Bar (5 crisp tabs) -->
+    <nav class="bottom-nav no-print" aria-label="Bottom Navigation">
+      <button type="button" class="bottom-nav-item is-active" data-tab="quick">
+        <span class="nav-ico" aria-hidden="true">⚡</span>
+        <span class="nav-lbl" data-i18n="bnav_quick">فحص سريع</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-tab="overview">
+        <span class="nav-ico" aria-hidden="true">📋</span>
+        <span class="nav-lbl" data-i18n="bnav_overview">المتابعة</span>
+        <span id="bottom-alerts-badge" class="badge-dot hidden">0</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-tab="charts">
+        <span class="nav-ico" aria-hidden="true">📈</span>
+        <span class="nav-lbl" data-i18n="bnav_charts">المنحنيات</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-tab="backup">
+        <span class="nav-ico" aria-hidden="true">🔄</span>
+        <span class="nav-lbl" data-i18n="bnav_backup">المشاركة</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-tab="guide">
+        <span class="nav-ico" aria-hidden="true">📖</span>
+        <span class="nav-lbl" data-i18n="bnav_guide">الدليل</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL 0: One-Time First-Visit Medical Disclaimer -->
+  <div id="disclaimer-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="disc-modal-title">
+    <div class="modal-card modal-card-disclaimer">
+      <div class="modal-header">
+        <div class="disc-head-left">
+          <span class="pill pill-normal" data-i18n="disc_badge">تنويه قبل البدء</span>
+        </div>
+        <button type="button" id="btn-disc-lang" class="btn btn-outline btn-xs lang-toggle-btn" data-i18n="lang_toggle_label">EN</button>
+      </div>
+      <div class="modal-body disc-body">
+        <div class="disc-logo-row">
+          <img src="./assets/icons/icon-192.png" alt="Adam Growth" width="56" height="56" style="border-radius:14px;" />
+          <div>
+            <h2 id="disc-modal-title" style="margin:0;font-size:19px;" data-i18n="disc_title">مرحبًا بك في Adam Growth</h2>
+            <p class="disc-credit" data-i18n="disc_credit">إشراف وتطوير: د. علي حجازي (Dr. Ali Hegazy)</p>
+          </div>
+        </div>
+        <p class="disc-p" data-i18n="disc_p1">أداة مجانية وخاصة لمتابعة نمو الأطفال وفق جداول منظمة الصحة العالمية (WHO) ومراكز السيطرة على الأمراض (CDC) مع المنحنى المصري الاسترشادي.</p>
+        <p class="disc-p disc-p-box" data-i18n="disc_p2">جميع البيانات تُحفظ محليًا على هاتفك فقط ولا تُرفع لأي سيرفر. هذه الأداة للمتابعة الأسرية وتجهيز البيانات للزيارة الطبية، ولا تُعد تشخيصًا طبيًا بديلاً عن فحص طبيب الأطفال.</p>
+        <button type="button" id="btn-disc-accept" class="btn btn-primary btn-lg" style="width:100%;margin-top:10px;" data-i18n="btn_disc_accept">
+          فهمت — ابدأ الاستخدام
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 1: Add / Edit Child Profile (Also used for 1-click Save from Quick Check) -->
+  <div id="child-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="child-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="child-modal-title" data-i18n="modal_child_add_title">إضافة ملف طفل جديد</h3>
+        <button type="button" class="icon-close" data-close-modal="child-modal" aria-label="Close">×</button>
+      </div>
+
+      <form id="child-form" novalidate>
+        <input type="hidden" id="child-id" name="id" />
+        <p id="qc-save-hint" class="form-helper-note hidden" data-i18n="qc_save_modal_hint">أدخل اسم الطفل فقط وسنحفظ بياناته وهذا القياس مباشرة في قسم «المتابعة».</p>
+
+        <div id="child-form-error" class="form-alert form-alert-error hidden" role="alert"></div>
+
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label for="child-name"><span data-i18n="lbl_child_name">اسم الطفل</span> <span class="req">*</span></label>
+            <input type="text" id="child-name" name="name" required maxlength="80" data-i18n-placeholder="ph_child_name" placeholder="مثال: آدم" autocomplete="off" />
+          </div>
+
+          <div class="form-group">
+            <label for="child-sex"><span data-i18n="lbl_child_sex">الجنس</span> <span class="req">*</span></label>
+            <select id="child-sex" name="sex" required>
+              <option value="male" data-i18n="sex_male">ذكر (Male)</option>
+              <option value="female" data-i18n="sex_female">أنثى (Female)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="child-birth-date"><span data-i18n="lbl_child_dob">تاريخ الميلاد</span> <span class="req">*</span></label>
+            <input type="date" id="child-birth-date" name="birth_date" required dir="ltr" />
+          </div>
+
+          <div class="form-group full-width">
+            <label for="child-ga" data-i18n="lbl_child_ga">عمر الحمل عند الولادة بالأسابيع (اختياري للخدّج)</label>
+            <input type="number" id="child-ga" name="gestational_age_weeks" min="22" max="45" step="0.5" data-i18n-placeholder="ph_child_ga" placeholder="مثال: 39 (أو 34 للخدّج)" dir="ltr" />
+            <small class="field-hint" data-i18n="hint_child_ga">للأطفال المولودين قبل 37 أسبوعًا يُحسب العمر المصحح تلقائيًا حتى سن سنتين.</small>
+          </div>
+
+          <div class="form-group">
+            <label for="child-father-height" data-i18n="lbl_father_h">طول الأب (cm — اختياري)</label>
+            <input type="number" id="child-father-height" name="father_height_cm" min="81" max="250" step="0.5" data-i18n-placeholder="ph_father_h" placeholder="مثال: 176" dir="ltr" />
+          </div>
+
+          <div class="form-group">
+            <label for="child-mother-height" data-i18n="lbl_mother_h">طول الأم (cm — اختياري)</label>
+            <input type="number" id="child-mother-height" name="mother_height_cm" min="81" max="250" step="0.5" data-i18n-placeholder="ph_mother_h" placeholder="مثال: 162" dir="ltr" />
+          </div>
+
+          <div class="form-group full-width">
+            <label for="child-notes" data-i18n="lbl_child_notes">ملاحظات عامة (اختياري)</label>
+            <textarea id="child-notes" name="notes" rows="2" maxlength="400" data-i18n-placeholder="ph_child_notes" placeholder="أي ملاحظات عامة عن الطفل..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer modal-footer-split">
+          <button type="button" id="btn-delete-child" class="btn btn-danger-outline btn-sm hidden" data-i18n="btn_delete_child">
+            حذف الملف
+          </button>
+          <div class="modal-footer-actions">
+            <button type="button" class="btn btn-outline" data-close-modal="child-modal" data-i18n="btn_cancel">إلغاء</button>
+            <button type="submit" id="btn-save-child" class="btn btn-primary" data-i18n="btn_save_child">حفظ الملف</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Add / Edit Measurement (With Built-in Home Measurement Accuracy Tips) -->
+  <div id="measurement-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="meas-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="meas-modal-title">إضافة قياس جديد</h3>
+        <button type="button" class="icon-close" data-close-modal="measurement-modal" aria-label="Close">×</button>
+      </div>
+
+      <form id="measurement-form" novalidate>
+        <input type="hidden" id="meas-id" name="id" />
+
+        <div id="meas-blocking-errors" class="form-alert form-alert-error hidden" role="alert"></div>
+
+        <div id="meas-age-preview" class="age-preview-bar">
+          <span><span data-i18n="lbl_meas_age_at">العمر عند القياس:</span> <strong id="meas-age-text">—</strong></span>
+          <span id="meas-standard-pill" class="pill pill-neutral" dir="ltr">WHO / CDC</span>
+        </div>
+
+        <div class="meas-tips-box meas-tips-compact">
+          <strong data-i18n="meas_tips_title">📏 نصيحة سريعة لدقة القياس في المنزل:</strong>
+          <span data-i18n="meas_tips_body">أقل من سنتين: يُقاس الطول مستلقيًا مع فرد الركبتين. من سنتين فأكثر: واقفًا بدون حذاء والظهر والكعبان ملاصقان للحائط. للوزن: بملابس خفيفة وعلى نفس الميزان.</span>
+        </div>
+
+        <p class="form-helper-note" data-i18n="meas_partial_helper">
+          يمكن إدخال قيمة واحدة فقط (مثل الوزن فقط) أو جميع القيم معًا.
+        </p>
+
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label for="meas-date"><span data-i18n="lbl_meas_date">تاريخ القياس</span> <span class="req">*</span></label>
+            <input type="date" id="meas-date" name="date" required dir="ltr" />
+          </div>
+
+          <div class="form-group">
+            <label for="meas-weight" data-i18n="lbl_meas_weight">الوزن (kg)</label>
+            <input type="number" id="meas-weight" name="weight_kg" min="0.1" max="250" step="0.01" inputmode="decimal" data-i18n-placeholder="ph_meas_weight" placeholder="مثال: 9.45" dir="ltr" />
+          </div>
+
+          <div class="form-group">
+            <label for="meas-height" data-i18n="lbl_meas_height">الطول (cm)</label>
+            <input type="number" id="meas-height" name="length_height_cm" min="20" max="250" step="0.1" inputmode="decimal" data-i18n-placeholder="ph_meas_height" placeholder="مثال: 75.5" dir="ltr" />
+          </div>
+
+          <div class="form-group full-width">
+            <label for="meas-posture" data-i18n="lbl_meas_posture">وضعية قياس الطول</label>
+            <select id="meas-posture" name="height_posture">
+              <option value="recumbent" data-i18n="opt_recumbent">مستلقيًا (الموصى به أقل من سنتين)</option>
+              <option value="standing" data-i18n="opt_standing">واقفًا (الموصى به من سنتين فأكثر)</option>
+            </select>
+          </div>
+
+          <div id="meas-hc-group" class="form-group full-width">
+            <label for="meas-hc" data-i18n="lbl_meas_hc">محيط الرأس (cm)</label>
+            <input type="number" id="meas-hc" name="head_circumference_cm" min="15" max="80" step="0.1" inputmode="decimal" data-i18n-placeholder="ph_meas_hc" placeholder="مثال: 46.2" dir="ltr" />
+            <small class="field-hint" data-i18n="hint_meas_hc">يظهر تلقائيًا حتى سن 5 سنوات وفق معيار WHO.</small>
+          </div>
+
+          <div id="meas-hc-toggle-row" class="form-group full-width hidden">
+            <button type="button" id="btn-toggle-hc-field" class="btn-link" data-i18n="btn_show_hc">
+              + إظهار حقل محيط الرأس (أكبر من 5 سنوات — للحفظ فقط)
+            </button>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="meas-note" data-i18n="lbl_meas_note">ملاحظة (اختياري — تظهر على المنحنى)</label>
+            <textarea id="meas-note" name="context_note" rows="2" maxlength="300" data-i18n-placeholder="ph_meas_note" placeholder="مثال: بعد دور برد / ميزان العيادة / فترة تسنين"></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="measurement-modal" data-i18n="btn_cancel">إلغاء</button>
+          <button type="submit" id="btn-save-measurement" class="btn btn-primary" data-i18n="btn_save_meas">فحص وحفظ القياس</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Sanity Check Confirmation Gate -->
+  <div id="sanity-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sanity-modal-title">
+    <div class="modal-card modal-card-warn">
+      <div class="modal-header">
+        <h3 id="sanity-modal-title" data-i18n="modal_sanity_title">مراجعة سريعة للأرقام قبل الحفظ</h3>
+        <button type="button" class="icon-close" data-close-modal="sanity-modal" aria-label="Close">×</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="sanity-intro" data-i18n="sanity_intro">
+          تأكد سريعًا من الأرقام التالية لتفادي أخطاء الكتابة أو الميزان، ويمكنك تأكيد الحفظ إذا كانت صحيحة بالفعل:
+        </p>
+        <ul id="sanity-warnings-list" class="sanity-list"></ul>
+      </div>
+
+      <div class="modal-footer modal-footer-wrap">
+        <button type="button" id="btn-sanity-edit-existing" class="btn btn-secondary btn-sm hidden" data-i18n="btn_sanity_edit_existing">
+          تعديل القياس المسجّل بنفس التاريخ
+        </button>
+        <div class="modal-footer-actions">
+          <button type="button" id="btn-sanity-cancel" class="btn btn-outline" data-i18n="btn_sanity_back">رجوع للتعديل</button>
+          <button type="button" id="btn-sanity-confirm" class="btn btn-warning" data-i18n="btn_sanity_confirm">الأرقام صحيحة — احفظ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Generic Confirmation Dialog -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h3 id="confirm-modal-title" data-i18n="modal_confirm_title">تأكيد الإجراء</h3>
+        <button type="button" class="icon-close" data-close-modal="confirm-modal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-modal-message">—</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-confirm-cancel" class="btn btn-outline" data-i18n="btn_cancel">إلغاء</button>
+        <button type="button" id="btn-confirm-ok" class="btn btn-danger" data-i18n="btn_confirm_ok">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Feedback Container -->
+  <div id="toast-container" class="toast-container no-print" aria-live="polite"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

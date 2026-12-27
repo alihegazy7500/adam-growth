@@ -1,0 +1,114 @@
+/**
+ * Task 9: Clean A4 Print & PDF Report Stylesheet
+ * File: app/css/print.css
+ *
+ * Ensures crisp A4 RTL Arabic/English printing whether printed directly from the
+ * main app view or from the standalone generated PDF report window.
+ */
+
+@page {
+  size: A4 portrait;
+  margin: 12mm 12mm 14mm 12mm;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 11.5pt !important;
+    line-height: 1.45 !important;
+    direction: inherit !important;
+  }
+
+  /* Hide interactive chrome, navbars, buttons, modals, and toolbars */
+  .no-print,
+  nav,
+  header.app-header,
+  .bottom-nav,
+  .tab-bar,
+  .action-buttons,
+  .chart-controls,
+  .modal-backdrop,
+  .toast-container,
+  button {
+    display: none !important;
+  }
+
+  /* Expand report & content sheets cleanly to full A4 width */
+  main,
+  .report-sheet,
+  .app-main,
+  .card {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+
+  /* Preserve clean page breaks across cards, alerts, charts, and table rows */
+  .report-section,
+  .report-alert-box,
+  .report-chart-card,
+  .summary-card,
+  .cgt-chart-wrapper,
+  figure,
+  tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  /* Clean vector charts & embedded PNGs inside A4 bounds */
+  svg,
+  .report-chart-card img {
+    max-width: 100% !important;
+    max-height: 125mm !important;
+    height: auto !important;
+    object-fit: contain !important;
+  }
+
+  /* Clean borders for printed tables */
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 9.5pt !important;
+  }
+
+  thead {
+    display: table-header-group !important;
+  }
+
+  th,
+  td {
+    border: 1px solid #94a3b8 !important;
+    padding: 5px 6px !important;
+  }
+
+  th {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+
+  /* Keep LTR numbers/percentiles crisp in RTL tables */
+  [dir="ltr"] {
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+  }
+}

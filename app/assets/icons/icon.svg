@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="ag-bg" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0b5c56"/>
+      <stop offset="52%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#14b8a6"/>
+    </linearGradient>
+    <radialGradient id="ag-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.98"/>
+      <stop offset="55%" stop-color="#facc15" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#facc15" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#ag-bg)"/>
+  <!-- Flanking dashed reference percentile channels -->
+  <path d="M78 368 C176 352, 256 286, 316 206 C352 158, 386 132, 428 112" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="10" stroke-dasharray="15 15" stroke-linecap="round"/>
+  <path d="M94 440 C196 426, 276 368, 338 294 C376 248, 404 226, 438 208" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="10" stroke-dasharray="15 15" stroke-linecap="round"/>
+  <!-- Main smooth ascending growth curve -->
+  <path d="M78 412 C176 396, 252 326, 312 246 C350 194, 382 168, 418 144" fill="none" stroke="#ffffff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Glowing milestone dot at curve peak -->
+  <circle cx="418" cy="144" r="64" fill="url(#ag-glow)"/>
+  <circle cx="418" cy="144" r="29" fill="#fef08a" stroke="#ffffff" stroke-width="11"/>
+  <!-- Crisp geometric vector 'A G' monogram (font-independent) -->
+  <g id="ag-monogram">
+    <path d="M110 104 L132 104 L172 222 L147 222 L138 195 L104 195 L95 222 L70 222 Z M121 131 L110 173 L132 173 Z" fill="#ffffff" fill-rule="evenodd"/>
+    <path d="M 287.8 133.4 A 48.0 48.0 0 1 0 297.7 168.0 L 248 168" fill="none" stroke="#ffffff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
