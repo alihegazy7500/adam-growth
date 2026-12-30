@@ -1,11 +1,11 @@
 {
-  "id": "./index.html",
+  "id": "./",
   "name": "Adam Growth — متابعة نمو الأطفال",
   "short_name": "Adam Growth",
   "description": "أداة مجانية وخاصة لمتابعة نمو الأطفال أوفلاين وفق معايير WHO و CDC 2000 والمنحنى المصري — تطوير وإشراف د. علي حجازي (Dr. Ali Hegazy).",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",

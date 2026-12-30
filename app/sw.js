@@ -1,15 +1,19 @@
 /**
- * 100% Offline Service Worker (Cache-First) — Public Family Edition
+ * 100% Offline Service Worker (Cache-First, Cloudflare Redirect-Safe) — Public Family Edition
  * File: app/sw.js
  * App: Adam Growth — Created by Dr. Ali Hegazy
+ *
+ * Fixes Cloudflare Workers/Pages 308 redirect on /index.html -> / by:
+ *  - Precaching "./" instead of redirected /index.html
+ *  - Stripping `response.redirected` via cleanResponse() before caching/serving
+ *  - Serving cached "./" directly for all navigation requests ("/" and "/index.html")
  */
 
 const CACHE_PREFIX = "ag-public-";
-const CACHE_VERSION = "ag-public-v1.0.1";
+const CACHE_VERSION = "ag-public-v1.0.2";
 
 const PRECACHE_ASSETS = [
   "./",
-  "./index.html",
   "./manifest.webmanifest",
   "./css/styles.css",
   "./css/print.css",
@@ -33,9 +37,37 @@ const PRECACHE_ASSETS = [
   "./assets/icons/apple-touch-icon-180.png",
 ];
 
+/**
+ * Strip `redirected: true` from a Response so Chromium never throws ERR_FAILED
+ * when a Service Worker answers a navigation request (e.g., on Cloudflare).
+ */
+async function cleanResponse(resp) {
+  if (!resp || !resp.redirected) return resp;
+  const body = await resp.arrayBuffer();
+  const headers = new Headers(resp.headers);
+  return new Response(body, {
+    status: resp.status,
+    statusText: resp.statusText,
+    headers,
+  });
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_VERSION).then((cache) => cache.addAll(PRECACHE_ASSETS))
+    (async () => {
+      const cache = await caches.open(CACHE_VERSION);
+      await Promise.all(
+        PRECACHE_ASSETS.map(async (assetUrl) => {
+          const resp = await fetch(assetUrl, { cache: "no-cache" });
+          if (!resp || !resp.ok) {
+            throw new Error(`Precache failed for ${assetUrl}: ${resp ? resp.status : "network"}`);
+          }
+          const clean = await cleanResponse(resp);
+          await cache.put(assetUrl, clean);
+        })
+      );
+      await self.skipWaiting();
+    })()
   );
 });
 
@@ -44,7 +76,9 @@ self.addEventListener("activate", (event) => {
     (async () => {
       const keys = await caches.keys();
       await Promise.all(
-        keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_VERSION).map((k) => caches.delete(k))
+        keys
+          .filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_VERSION)
+          .map((k) => caches.delete(k))
       );
       await self.clients.claim();
     })()
@@ -61,24 +95,54 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  const isNav =
+    req.mode === "navigate" ||
+    (req.headers.get("accept") || "").includes("text/html");
+
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE_VERSION);
-      const cached = (await cache.match(req)) || (await cache.match(req, { ignoreSearch: true }));
-      if (cached) return cached;
+
+      // Navigation requests ("/" or "/index.html"): always serve clean non-redirected "./"
+      if (isNav) {
+        const cachedRoot = await cache.match("./");
+        if (cachedRoot) return cleanResponse(cachedRoot);
+
+        try {
+          const netRoot = await fetch("./");
+          if (netRoot && netRoot.ok) {
+            const clean = await cleanResponse(netRoot);
+            cache.put("./", clean.clone()).catch(() => {});
+            return clean;
+          }
+          return cleanResponse(netRoot);
+        } catch {
+          return new Response("Offline", {
+            status: 503,
+            headers: { "Content-Type": "text/plain; charset=utf-8" },
+          });
+        }
+      }
+
+      // Static assets: Cache-First with clean non-redirected responses
+      const cached =
+        (await cache.match(req)) ||
+        (await cache.match(req, { ignoreSearch: true }));
+      if (cached) return cleanResponse(cached);
 
       try {
         const resp = await fetch(req);
         if (resp && resp.status === 200 && resp.type === "basic") {
-          cache.put(req, resp.clone()).catch(() => {});
+          const clean = await cleanResponse(resp);
+          cache.put(req, clean.clone()).catch(() => {});
+          return clean;
         }
-        return resp;
+        return cleanResponse(resp);
       } catch {
-        if (req.mode === "navigate" || (req.headers.get("accept") || "").includes("text/html")) {
-          const fallback = await cache.match("./index.html");
-          if (fallback) return fallback;
-        }
-        return new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+        return new Response("Offline", {
+          status: 503,
+          headers: { "Content-Type": "text/plain; charset=utf-8" },
+        });
       }
     })()
   );
